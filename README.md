@@ -2,6 +2,8 @@
 
 Full-stack web application for project planning, milestone tracking, and portfolio completion analytics engineered with an **Angular** standalone SPA frontend, a **Node.js / Express** REST API backend, **JWT** authentication (`bcryptjs` + `jsonwebtoken`), and **PostgreSQL** (`pg`).
 
+![Login screen](docs/login.png)
+
 ---
 
 ## System Architecture
@@ -76,7 +78,12 @@ project-manager/
 
 ## Local Setup
 
+Requires a running PostgreSQL with a `project_manager` database. `db/init.sql` is safe to re-run on an existing database.
+
 ```bash
+# Database schema
+psql -U postgres -d project_manager -f db/init.sql
+
 # Backend
 cd backend
 cp .env.example .env
@@ -102,3 +109,9 @@ docker compose up --build
 * **Web UI (Angular 21 + Unprivileged Nginx):** `http://localhost:4200`
 * **REST API & Healthcheck (Node 22 Alpine, read-only rootfs):** `http://localhost:3000/health`
 * **Database:** PostgreSQL 16 initialized automatically via [`db/init.sql`](db/init.sql)
+
+The init script only runs on a new volume. If your database was created before the `projects` table existed, apply it once:
+
+```bash
+docker compose exec db psql -U postgres -d project_manager -f /docker-entrypoint-initdb.d/01-init.sql
+```
