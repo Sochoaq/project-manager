@@ -2,6 +2,8 @@
 
 Full-stack web application for project planning, milestone tracking, and portfolio completion analytics engineered with an **Angular** standalone SPA frontend, a **Node.js / Express** REST API backend, **JWT** authentication (`bcryptjs` + `jsonwebtoken`), and **PostgreSQL** (`pg`).
 
+![Login screen](docs/login.png)
+
 ---
 
 ## System Architecture
