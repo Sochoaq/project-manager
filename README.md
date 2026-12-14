@@ -46,6 +46,14 @@ flowchart LR
 * Registration enforces email format checks and minimum 8-character password strength.
 * All `/api/projects/*` routes enforce Bearer JWT verification and per-user ownership isolation.
 
+### Rotating secrets
+
+1. Rename the current `backend/.env` to `backend/.env.old` and run `npm --prefix backend run setup`. It never overwrites an existing file and never prints the values.
+2. Set the new `DB_PASSWORD` in PostgreSQL. `\password` asks for it without leaving it in the shell history:
+   * Local: `psql -U postgres -c "\password postgres"` (asks for the current password first)
+   * Docker: `docker compose --env-file backend/.env exec db psql -U postgres -c "\password postgres"`
+3. Restart the API. The new `JWT_SECRET` signs everyone out.
+
 ---
 
 ## Repository Structure
@@ -86,8 +94,8 @@ psql -U postgres -d project_manager -f db/init.sql
 
 # Backend
 cd backend
-cp .env.example .env
 npm install
+npm run setup   # creates backend/.env with new random secrets
 npm start
 
 # Frontend (new terminal)
@@ -103,7 +111,8 @@ npm start
 Run the full three-tier stack (`Angular / Nginx Unprivileged` -> `Express API` -> `PostgreSQL 16`) with multi-stage builds, non-root users (`UID 101` / `UID 1000`), and automated healthchecks:
 
 ```bash
-docker compose up --build
+npm --prefix backend run setup   # only the first time
+docker compose --env-file backend/.env up --build
 ```
 
 * **Web UI (Angular 21 + Unprivileged Nginx):** `http://localhost:4200`
@@ -113,5 +122,5 @@ docker compose up --build
 The init script only runs on a new volume. If your database was created before the `projects` table existed, apply it once:
 
 ```bash
-docker compose exec db psql -U postgres -d project_manager -f /docker-entrypoint-initdb.d/01-init.sql
+docker compose --env-file backend/.env exec db psql -U postgres -d project_manager -f /docker-entrypoint-initdb.d/01-init.sql
 ```
