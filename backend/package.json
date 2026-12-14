@@ -4,6 +4,7 @@
   "description": "Aplicación web para planear, organizar y dar seguimiento a proyectos personales durante el año.",
   "main": "src/index.js",
   "scripts": {
+    "setup": "node scripts/setup-env.js",
     "start": "node src/index.js",
     "dev": "node src/index.js"
   },

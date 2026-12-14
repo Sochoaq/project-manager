@@ -26,7 +26,12 @@ jobs:
           node --check backend/src/controllers/project.controller.js
 
       - name: Validate Docker Compose specification
-        run: docker compose config --quiet
+        run: |
+          if docker compose config --quiet; then
+            echo "Compose must not start without secrets"; exit 1
+          fi
+          npm --prefix backend run setup
+          docker compose --env-file backend/.env config --quiet
 
       - name: Build multi-stage backend & frontend containers
         run: |
